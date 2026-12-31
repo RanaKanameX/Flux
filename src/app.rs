@@ -31,7 +31,21 @@ pub enum Page {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Filter {
     All,
+    Image,
+    Video,
+    Audio,
     Task,
+}
+
+impl Filter {
+    pub fn kind(self) -> Option<&'static str> {
+        match self {
+            Filter::Image => Some("image"),
+            Filter::Video => Some("video"),
+            Filter::Audio => Some("audio"),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -300,7 +314,7 @@ impl FluxApp {
             dir: cfg.output_dir.clone(),
             files: Vec::new(),
             defs: Defs::new(),
-            version: "1.3.0".to_string(),
+            version: "1.3.1".to_string(),
             ffmpeg: String::new(),
             ffmpeg_path: String::new(),
             tools: None,
@@ -402,7 +416,11 @@ impl FluxApp {
         if self.filter == Filter::Task {
             return Vec::new();
         }
-        self.files.iter().filter(|f| f.status == "queued").collect()
+        let kind = self.filter.kind();
+        self.files
+            .iter()
+            .filter(|f| f.status == "queued" && kind.map_or(true, |k| f.kind == k))
+            .collect()
     }
 
     pub fn focus_file(&self) -> Option<&FileItem> {
@@ -451,6 +469,10 @@ impl FluxApp {
             .iter()
             .filter(|f| f.kind == kind && f.status == "queued")
             .count()
+    }
+
+    pub fn preparing(&self) -> bool {
+        !self.tools_ready || (self.tools.is_some() && self.hw_info.is_none())
     }
 
     pub fn pv(&self, kind: &str, key: &str) -> Val {
@@ -932,7 +954,10 @@ impl FluxApp {
         let has_files = self.queued_count() > 0;
         let has_tasks = self.task_count() > 0;
         let prev = self.last_filter;
-        let filter = if (prev == Filter::Task && has_tasks) || (prev == Filter::All && has_files) {
+        let keeps = (prev == Filter::Task && has_tasks)
+            || (prev == Filter::All && has_files)
+            || prev.kind().is_some_and(|k| self.kind_count(k) > 0);
+        let filter = if keeps {
             prev
         } else if has_tasks {
             Filter::Task
@@ -1703,7 +1728,7 @@ impl FluxApp {
 
     pub fn pick_files(&mut self, cx: &mut Context<Self>) {
         let _ = cx;
-        if self.tools.is_none() {
+        if self.preparing() || self.tools.is_none() {
             return;
         }
         let picked = rfd::FileDialog::new()
@@ -1717,7 +1742,7 @@ impl FluxApp {
 
     pub fn add_paths(&mut self, paths: Vec<PathBuf>, cx: &mut Context<Self>) {
         let _ = cx;
-        if paths.is_empty() || self.tools.is_none() {
+        if paths.is_empty() || self.preparing() || self.tools.is_none() {
             return;
         }
         self.collect_paths(paths);

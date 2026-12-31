@@ -7,7 +7,7 @@
 <p align="center">Windows 本地媒体格式转换工具</p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.3.0-0A6CFF?style=flat-square">&nbsp;
+  <img alt="version" src="https://img.shields.io/badge/version-1.3.1-0A6CFF?style=flat-square">&nbsp;
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4?style=flat-square&logo=windows11&logoColor=white">&nbsp;
   <img alt="rust" src="https://img.shields.io/badge/rust-1.92%2B-000000?style=flat-square&logo=rust&logoColor=white">&nbsp;
   <img alt="gpui" src="https://img.shields.io/badge/gpui-0.3-3D7A52?style=flat-square">&nbsp;
@@ -57,7 +57,7 @@
 - 音频编码：libmp3lame / AAC / FLAC / PCM / ALAC / Opus / Vorbis / AC-3 / E-AC-3 / DTS / TrueHD / MLP / WavPack / TTA / Speex / AMR / AMR-WB / MP2 / WMA / aptX / SBC / ADPCM / G.7xx；采样率最高 192 kHz，编码器不支持时自动收敛到合法上限；支持声道与响度标准化
 - 图片：质量、无损、长边或百分比缩放（最高 200%）、重采样算法、元数据保留
 - 元数据编辑：标题、艺术家、专辑、年份、流派、曲目号、注释
-- 侧边栏只有「文件」与「任务」两页：视频 / 音频 / 图片文件统一集中在「文件」页按类型分组显示，转入任务后自动从「文件」页移除；任务页显示进度条与百分比且不再显示拖放区，点击「开始转换」自动跳到任务页；设置页的「返回」按钮优先回到有文件显示的那一页（都没有则回「文件」页）；点击行编辑该文件参数，多选后批量修改
+- 侧边栏包含「文件」与「任务」两页，「文件」下新增「图片」「视频」「音频」子级用于按类型筛选：视频 / 音频 / 图片文件统一集中在「文件」页按类型分组显示，转入任务后自动从「文件」页移除；任务页显示进度条与百分比且不再显示拖放区，点击「开始转换」自动跳到任务页；设置页的「返回」按钮优先回到有文件显示的那一页（都没有则回「文件」页）；点击行编辑该文件参数，多选后批量修改
 - 界面保持紧凑，默认窗口 1180×760（最小 820×560）
 - 并行任务数 1/2/4/6，任务可取消、失败可重试，同名文件可重命名或覆盖
 - 默认输出目录为系统「下载」文件夹本身，转换后的文件直接放在其中，不会在「下载」文件夹里新建子文件夹；可在设置里另行指定
@@ -113,4 +113,8 @@ icons/            应用图标与 Windows 资源（flux.rc）
 
 ## 许可
 
-应用代码 MIT。内置的 FFmpeg 9.1 与 ffprobe 为第三方 GPLv3 构建（含 libx264、libx265、libvo-amrwbenc 等），按其许可分发，源码见 https://ffmpeg.org 。
+应用代码 MIT。内置的 FFmpeg 9.1 与 ffprobe 为第三方 GPLv3 构建（9.1-essentials_build-www.gyan.dev，含 libx264、libx265、libvo-amrwbenc 等），按其许可分发；GPLv3 条款见 `GPL-3.0.txt`，发行包内同时附有 `FFMPEG-NOTICE.txt`。对应版本源码获取方式：
+
+- FFmpeg 9.1 源码包：https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+- 构建对应提交：https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+- 构建来源：https://www.gyan.dev/ffmpeg/builds/

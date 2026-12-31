@@ -1,0 +1,10 @@
+Flux 内嵌 FFmpeg 9.1 与 ffprobe（Windows x64，9.1-essentials_build-www.gyan.dev）。
+二者均以 GNU General Public License v3 或更高版本（GPL-3.0-or-later）授权，
+完整条款见同目录下的 GPL-3.0.txt。
+
+对应版本源码：
+- FFmpeg 9.1 源码包：https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+- 构建对应提交：https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+- Windows 构建来源：https://www.gyan.dev/ffmpeg/builds/
+
+FFmpeg 版权归 FFmpeg 项目及其贡献者所有。

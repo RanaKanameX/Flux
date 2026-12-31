@@ -35,10 +35,12 @@ pub fn render(app: &FluxApp, window: &mut Window, cx: &mut Context<FluxApp>) -> 
         .font_family(theme::ui_font())
         .text_size(px(14.))
         .track_focus(&app.root_focus)
-        .on_key_down(cx.listener(|this, ev: &gpui::KeyDownEvent, _, cx| this.on_root_key(ev, cx)))
-        .on_drop::<ExternalPaths>(cx.listener(|this, paths: &ExternalPaths, _, cx| {
+        .on_key_down(cx.listener(|this, ev: &gpui::KeyDownEvent, _, cx| this.on_root_key(ev, cx)));
+    if !app.preparing() {
+        root = root.on_drop::<ExternalPaths>(cx.listener(|this, paths: &ExternalPaths, _, cx| {
             this.add_paths(paths.paths().to_vec(), cx);
         }));
+    }
 
     root = root.child(topbar(app, &ui, cx));
 
@@ -391,6 +393,7 @@ fn nav_item(
     count: Option<usize>,
     active: bool,
     collapsed: bool,
+    sub: bool,
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
 ) -> Stateful<Div> {
     let pal = ui.pal;
@@ -398,11 +401,11 @@ fn nav_item(
         .flex()
         .items_center()
         .gap(px(10.))
-        .h(px(34.))
+        .h(px(if sub { 32. } else { 34. }))
         .rounded(px(8.))
         .bg(transparent_black())
         .font_family(theme::ui_font())
-        .text_size(px(14.))
+        .text_size(px(if sub { 13.5 } else { 14. }))
         .line_height(px(19.))
         .font_weight(if active {
             FontWeight::MEDIUM
@@ -411,6 +414,8 @@ fn nav_item(
         });
     if collapsed {
         el = el.justify_center().px(px(0.));
+    } else if sub {
+        el = el.pl(px(34.)).pr(px(10.));
     } else {
         el = el.px(px(10.));
     }
@@ -430,7 +435,7 @@ fn nav_item(
         .id(id.to_string())
         .cursor_pointer()
         .on_click(on_click)
-        .child(w::icon(ic, 19., icon_color));
+        .child(w::icon(ic, if sub { 17. } else { 19. }, icon_color));
     if !collapsed {
         el = el.child(
             div()
@@ -490,7 +495,41 @@ fn sidebar(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
             Some(app.queued_count()),
             app.page == Page::Queue && app.filter == Filter::All,
             collapsed,
+            false,
             cx.listener(|this, _: &ClickEvent, _, cx| this.set_filter(Filter::All, cx)),
+        ))
+        .child(nav_item(
+            ui,
+            "nav-image",
+            Icon::Image,
+            ui.t("kind.image"),
+            Some(app.kind_count("image")),
+            app.page == Page::Queue && app.filter == Filter::Image,
+            collapsed,
+            true,
+            cx.listener(|this, _: &ClickEvent, _, cx| this.set_filter(Filter::Image, cx)),
+        ))
+        .child(nav_item(
+            ui,
+            "nav-video",
+            Icon::Film,
+            ui.t("kind.video"),
+            Some(app.kind_count("video")),
+            app.page == Page::Queue && app.filter == Filter::Video,
+            collapsed,
+            true,
+            cx.listener(|this, _: &ClickEvent, _, cx| this.set_filter(Filter::Video, cx)),
+        ))
+        .child(nav_item(
+            ui,
+            "nav-audio",
+            Icon::Wave,
+            ui.t("kind.audio"),
+            Some(app.kind_count("audio")),
+            app.page == Page::Queue && app.filter == Filter::Audio,
+            collapsed,
+            true,
+            cx.listener(|this, _: &ClickEvent, _, cx| this.set_filter(Filter::Audio, cx)),
         ))
         .child(nav_item(
             ui,
@@ -500,6 +539,7 @@ fn sidebar(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
             Some(app.task_count()),
             app.page == Page::Queue && app.filter == Filter::Task,
             collapsed,
+            false,
             cx.listener(|this, _: &ClickEvent, _, cx| this.set_filter(Filter::Task, cx)),
         ));
 
@@ -542,6 +582,7 @@ fn sidebar(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
         None,
         app.page == Page::Settings,
         collapsed,
+        false,
         cx.listener(|this, _: &ClickEvent, _, cx| this.open_settings(cx)),
     );
 
@@ -569,16 +610,23 @@ fn sidebar(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
 fn queue_page(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Stateful<Div> {
     let pal = ui.pal;
     let is_task_page = app.filter == Filter::Task;
+    let kind_filter = app.filter.kind();
     let list: Vec<&FileItem> = if is_task_page {
         app.files.iter().filter(|f| f.status != "queued").collect()
     } else {
-        app.files.iter().filter(|f| f.status == "queued").collect()
+        app.files
+            .iter()
+            .filter(|f| {
+                f.status == "queued" && kind_filter.map_or(true, |k| f.kind == k)
+            })
+            .collect()
     };
     let empty = list.is_empty();
 
     let mut scroll = div()
         .id("queue-scroll")
         .flex_1()
+        .min_w(px(0.))
         .min_h(px(0.))
         .overflow_y_scroll()
         .track_scroll(&app.scroll_queue)
@@ -592,6 +640,7 @@ fn queue_page(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Stateful<Div
 
     let mut inner = div()
         .w_full()
+        .min_w(px(0.))
         .max_w(px(1560.))
         .mx_auto()
         .flex()
@@ -602,6 +651,8 @@ fn queue_page(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Stateful<Div
     if !empty {
         let title = if is_task_page {
             ui.t("kind.task")
+        } else if let Some(k) = kind_filter {
+            ui.t(options::kind_label(k))
         } else {
             ui.t("q.title")
         };
@@ -654,43 +705,69 @@ fn queue_page(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Stateful<Div
             inner = inner.child(div().flex_auto().flex().flex_col().child(empty_box));
         }
     } else if empty {
-        let empty_box = div()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .gap(px(14.))
-            .flex_auto()
-            .min_h(px(300.))
-            .px(px(20.))
-            .py(px(40.))
-            .border(px(1.))
-            .border_dashed()
-            .border_color(pal.line3)
-            .rounded(px(14.))
-            .bg(pal.surface)
-            .drag_over::<ExternalPaths>(move |s, _, _, _| {
-                s.border_color(pal.accent).bg(pal.accent_soft)
-            })
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .size(px(46.))
-                    .rounded(px(12.))
-                    .bg(pal.surface3)
-                    .child(w::icon(Icon::Plus, 22., pal.text3)),
-            )
-            .child(w::label(ui, ui.t("empty.t"), 14., pal.text2, FontWeight::NORMAL))
-            .child(w::btn(
-                ui,
-                "empty-add",
-                ui.t("add"),
-                true,
-                BtnKind::Primary,
-                cx.listener(|this, _: &ClickEvent, _, cx| this.pick_files(cx)),
-            ));
+        let empty_box = if app.preparing() {
+            div()
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .gap(px(14.))
+                .flex_auto()
+                .min_h(px(300.))
+                .px(px(20.))
+                .py(px(40.))
+                .border(px(1.))
+                .border_dashed()
+                .border_color(pal.line3)
+                .rounded(px(14.))
+                .bg(pal.surface)
+                .child(w::spinner(26., pal.accent))
+                .child(w::label(
+                    ui,
+                    ui.t("engine.preparing"),
+                    14.,
+                    pal.text2,
+                    FontWeight::NORMAL,
+                ))
+        } else {
+            div()
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .gap(px(14.))
+                .flex_auto()
+                .min_h(px(300.))
+                .px(px(20.))
+                .py(px(40.))
+                .border(px(1.))
+                .border_dashed()
+                .border_color(pal.line3)
+                .rounded(px(14.))
+                .bg(pal.surface)
+                .drag_over::<ExternalPaths>(move |s, _, _, _| {
+                    s.border_color(pal.accent).bg(pal.accent_soft)
+                })
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .size(px(46.))
+                        .rounded(px(12.))
+                        .bg(pal.surface3)
+                        .child(w::icon(Icon::Plus, 22., pal.text3)),
+                )
+                .child(w::label(ui, ui.t("empty.t"), 14., pal.text2, FontWeight::NORMAL))
+                .child(w::btn(
+                    ui,
+                    "empty-add",
+                    ui.t("add"),
+                    true,
+                    BtnKind::Primary,
+                    cx.listener(|this, _: &ClickEvent, _, cx| this.pick_files(cx)),
+                ))
+        };
         inner = inner.child(div().flex_auto().flex().flex_col().child(empty_box));
     } else {
         let drop_row = div()
@@ -1139,13 +1216,7 @@ fn row(
 
     // 格式列
     if !ui.le(900.) {
-        let fmt_w = if ui.le(1040.) {
-            104.
-        } else if ui.le(1180.) {
-            124.
-        } else {
-            140.
-        };
+        let fmt_w = if ui.le(1260.) { 104. } else { 140. };
         row = row.child(
             div()
                 .flex_none()
@@ -1168,10 +1239,8 @@ fn row(
     // 状态列
     let st_w = if ui.le(900.) {
         116.
-    } else if ui.le(1040.) {
+    } else if ui.le(1260.) {
         142.
-    } else if ui.le(1180.) {
-        150.
     } else {
         168.
     };
@@ -1242,10 +1311,8 @@ fn row(
     // 操作列
     let acts_w = if ui.le(900.) {
         76.
-    } else if ui.le(1040.) {
+    } else if ui.le(1260.) {
         84.
-    } else if ui.le(1180.) {
-        88.
     } else {
         92.
     };

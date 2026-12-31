@@ -21,6 +21,7 @@ pub enum Icon {
     Gear,
     Target,
     Tag,
+    Spinner,
     Brand,
     WinMin,
     WinMax,
@@ -57,6 +58,7 @@ pub fn svg_data(icon: Icon) -> &'static [u8] {
         Icon::Gear => wrap24!(r#"<path d="M9.64 4.88 L10.19 2.57 L13.81 2.57 L14.36 4.88 A7.5 7.5 0 0 1 15.37 5.3 L17.38 4.05 L19.95 6.62 L18.7 8.63 A7.5 7.5 0 0 1 19.12 9.64 L21.43 10.19 L21.43 13.81 L19.12 14.36 A7.5 7.5 0 0 1 18.7 15.37 L19.95 17.38 L17.38 19.95 L15.37 18.7 A7.5 7.5 0 0 1 14.36 19.12 L13.81 21.43 L10.19 21.43 L9.64 19.12 A7.5 7.5 0 0 1 8.63 18.7 L6.62 19.95 L4.05 17.38 L5.3 15.37 A7.5 7.5 0 0 1 4.88 14.36 L2.57 13.81 L2.57 10.19 L4.88 9.64 A7.5 7.5 0 0 1 5.3 8.63 L4.05 6.62 L6.62 4.05 L8.63 5.3 A7.5 7.5 0 0 1 9.64 4.88 Z"/><circle cx="12" cy="12" r="3.1"/>"#),
         Icon::Target => wrap24!(r#"<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3"/>"#),
         Icon::Tag => wrap24!(r#"<path d="M11.6 3.4h7a2 2 0 0 1 2 2v7a2 2 0 0 1-.6 1.4l-8.7 8.7a2 2 0 0 1-2.8 0l-6.9-6.9a2 2 0 0 1 0-2.8l8.7-8.7a2 2 0 0 1 1.3-.7z"/><circle cx="15.5" cy="8.5" r="1.6"/>"#),
+        Icon::Spinner => wrap24!(r#"<circle cx="12" cy="12" r="8.5" stroke-opacity="0.22"/><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"/>"#),
         Icon::Brand => concat!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 140 230 230">"#, r#"<g transform="translate(256,256) scale(0.85) translate(-256,-256)"><g transform="translate(42,-23)"><path d="M 332,292 V 339 A 58,58 0 0 1 274,397 H 154 A 58,58 0 0 1 96,339 V 219 A 58,58 0 0 1 154,161 H 229" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><circle cx="281" cy="227" r="58" fill="currentColor"/></g></g>"#, "</svg>").as_bytes(),
         Icon::WinMin => concat!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1">"#, r#"<path d="M0.5 5h9"/>"#, "</svg>").as_bytes(),
         Icon::WinMax => concat!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1">"#, r#"<rect x="0.5" y="0.5" width="9" height="9" rx="1.2"/>"#, "</svg>").as_bytes(),
@@ -87,6 +89,7 @@ impl Icon {
             "gear" => Icon::Gear,
             "target" => Icon::Target,
             "tag" => Icon::Tag,
+            "spinner" => Icon::Spinner,
             _ => Icon::Plus,
         }
     }

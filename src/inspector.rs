@@ -17,11 +17,11 @@ const PAD: f32 = 14.;
 pub fn render(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
     let pal = ui.pal;
     let width = if ui.w > 1180. {
-        336.
+        400.
     } else if ui.w > 1040. {
-        306.
+        306. + (ui.w - 1040.) / 140. * 94.
     } else if ui.w > 900. {
-        280.
+        320.
     } else {
         252.
     };
@@ -57,6 +57,7 @@ pub fn render(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
     if targets.len() == 1 {
         scope = scope.child(
             div()
+                .min_w(px(0.))
                 .truncate()
                 .text_color(pal.text2)
                 .child(targets[0].name.clone()),
@@ -478,6 +479,7 @@ fn output_group(app: &FluxApp, ui: &Ui, cx: &mut Context<FluxApp>) -> Div {
         .bg(pal.surface2)
         .child(
             div()
+                .min_w(px(0.))
                 .truncate()
                 .font_family(theme::mono_font())
                 .text_size(px(11.5))
@@ -576,11 +578,8 @@ fn video_group(
                 "",
             ));
         }
-        g = g.child(grid2(
-            ui,
-            sel_field(app, ui, cx, "video", "sr", &ui.t("f.asr")),
-            sel_field(app, ui, cx, "video", "ch", &ui.t("f.ch")),
-        ));
+        g = g.child(sel_field(app, ui, cx, "video", "sr", &ui.t("f.asr")));
+        g = g.child(sel_field(app, ui, cx, "video", "ch", &ui.t("f.ch")));
         g = g.child(sel_field(app, ui, cx, "video", "depth", &ui.t("f.depth")));
         g = g.child(sel_field(app, ui, cx, "video", "loud", &ui.t("f.loud")));
         g = g.child(tgl_field(
@@ -637,11 +636,8 @@ fn video_group(
         sel_field(app, ui, cx, "video", "acodec", &ui.t("f.acodec")),
         sel_field(app, ui, cx, "video", "abr", &ui.t("f.abr")),
     ));
-    g = g.child(grid2(
-        ui,
-        sel_field(app, ui, cx, "video", "asr", &ui.t("f.asr")),
-        sel_field(app, ui, cx, "video", "ch", &ui.t("f.ch")),
-    ));
+    g = g.child(sel_field(app, ui, cx, "video", "asr", &ui.t("f.asr")));
+    g = g.child(sel_field(app, ui, cx, "video", "ch", &ui.t("f.ch")));
     g = g.child(tgl_field(
         app,
         ui,
@@ -706,11 +702,8 @@ fn audio_group(
             "",
         ));
     }
-    g = g.child(grid2(
-        ui,
-        sel_field(app, ui, cx, "audio", "sr", &ui.t("f.asr")),
-        sel_field(app, ui, cx, "audio", "ch", &ui.t("f.ch")),
-    ));
+    g = g.child(sel_field(app, ui, cx, "audio", "sr", &ui.t("f.asr")));
+    g = g.child(sel_field(app, ui, cx, "audio", "ch", &ui.t("f.ch")));
     g = g.child(sel_field(app, ui, cx, "audio", "depth", &ui.t("f.depth")));
     g = g.child(sel_field(app, ui, cx, "audio", "loud", &ui.t("f.loud")));
     g = g.child(tgl_field(

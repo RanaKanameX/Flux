@@ -4,13 +4,13 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{
     div, font, point, px, quad, relative, size, svg, transparent_black, App, BorderStyle, Bounds,
     BoxShadow, ClickEvent, Corners, Div, Edges, FontWeight, Hsla, InteractiveElement, MouseButton,
     MouseDownEvent, ParentElement, Pixels, Rgba, SharedString, Stateful, StatefulInteractiveElement,
-    Styled, StyledText,
-    Svg, TextAlign, TextRun, Window,
+    Styled, StyledText, Svg, TextAlign, TextRun, TimedTransformation, Transformation, Window,
 };
 
 use crate::i18n;
@@ -46,6 +46,13 @@ pub fn icon(ic: Icon, size: f32, color: Rgba) -> Svg {
         .size(px(size))
         .flex_none()
         .text_color(color)
+}
+
+pub fn spinner(size: f32, color: Rgba) -> Svg {
+    icon(Icon::Spinner, size, color).with_timed_transformation(TimedTransformation::rotation(
+        Duration::from_millis(900),
+        Transformation::default(),
+    ))
 }
 
 pub fn raw_text(
